@@ -24,10 +24,11 @@ def exibir_menu() -> None:
                             padding=(1,2)
                     )
     
-
     print(painel)
 
-def main():
+def main():    
+    inicializar_banco() # type: ignore
+
     while True:
         exibir_menu()
         opcao = input("\nEscolha uma opção: ").strip()
