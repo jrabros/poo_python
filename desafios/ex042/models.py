@@ -1,7 +1,7 @@
 from datetime import date
-from peewee import *
+import peewee
 
-db = SqliteDatabase("escola.db",
+db = peewee.SqliteDatabase("escola.db",
                     detect_types=True,
                     timeout=10,
                     pragmas={
@@ -13,7 +13,7 @@ db = SqliteDatabase("escola.db",
                              },
                     )
 
-class BaseModel(Model):
+class BaseModel(peewee.Model):
     class Meta:
         #configurações Globais que vão funcionar em todas as tabelas do banco
         database = db
@@ -23,10 +23,10 @@ class BaseModel(Model):
 class Aluno(BaseModel):
 
     #Atributos que virar campos no Banco
-    nome = CharField(max_length=100, null=False, index=True)
-    ano_nasc = IntegerField(null=False)
-    cr = DecimalField(max_digits=3, decimal_places=1, auto_round=True, null=False, default=0.0)
-    curso = CharField(max_length=50, null=False, index=True)
+    nome = peewee.CharField(max_length=100, null=False, index=True)
+    ano_nasc = peewee.IntegerField(null=False)
+    cr = peewee.DecimalField(max_digits=3, decimal_places=1, auto_round=True, null=False, default=0.0)
+    curso = peewee.CharField(max_length=50, null=False, index=True)
 
     @property
     def idade(self) -> int:
@@ -37,8 +37,8 @@ class Aluno(BaseModel):
         table_name = "alunos"
         order_by = ("nome",)
         constraints = [
-            Check("LENGTH(TRIM(nome)) >= 3"),
-            Check(f"ano_nasc BETWEEN 1900 AND {date.today().year}"),
-            Check("CR >= 0.0 AND cr <= 10.0"),
-            Check("LENGTH(TRIM(curso)) >= 2"),
+            peewee.Check("LENGTH(TRIM(nome)) >= 3"),
+            peewee.Check(f"ano_nasc BETWEEN 1900 AND {date.today().year}"),
+            peewee.Check("CR >= 0.0 AND cr <= 10.0"),
+            peewee.Check("LENGTH(TRIM(curso)) >= 2"),
         ]

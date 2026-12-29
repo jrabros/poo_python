@@ -2,12 +2,32 @@ from rich import print
 from rich.panel import Panel
 from rich.table import Table
 
-from crud import *
-from models import *
+import crud
+from models import Aluno
 
 def pausar():
     print()
     input("Pressione <ENTER> para continuar...")
+
+
+def renderizar_tabela(lista: list[Aluno]) -> None:
+    tabela = Table()
+    
+    tabela.add_column('ID')
+    tabela.add_column('Nome')
+    tabela.add_column('Nascimento')
+    tabela.add_column('Curso')
+    tabela.add_column('CR')
+
+
+    for aluno in lista:
+        nasc = f"{aluno.ano_nasc} ({aluno.idade} anos)"
+        cr = float(aluno.cr)
+        cor = "green" if cr >= 7 else "red"
+        cr_formatado = f"[{cor}]{cr:4.1f}[/]"
+        tabela.add_row(str(aluno.id), aluno.nome, nasc, aluno.curso, cr_formatado)
+
+    print(tabela)
 
 def exibir_menu() -> None:
     conteudo = (
@@ -15,7 +35,7 @@ def exibir_menu() -> None:
         "[bold green]2[/] - Listar todos os Alunos :clipboard:\n"
         "[bold green]3[/] - Buscar Aluno por Nome :mag:\n"
         "[bold green]4[/] - Atualizar CR do Aluno :pencil:\n"
-        "[bold green]5[/] - Excluir Aluno :wastebasket:\n"
+        "[bold green]5[/] - Excluir Aluno :x:\n"
         "[bold red]0[/] - Sair do Sistema :door:\n"
     )
     painel = Panel(conteudo, title="[bold yellow]SISTEMA ESCOLAR",
@@ -27,7 +47,7 @@ def exibir_menu() -> None:
     print(painel)
 
 def main():    
-    inicializar_banco() # type: ignore
+    crud.inicializar_banco()
 
     while True:
         exibir_menu()
@@ -36,8 +56,10 @@ def main():
         match opcao:
             case "1":
                 pass
-            case "2":
-                pass
+            case "2": # Listar todos os alunos
+                alunos = crud.listar_todos()
+                renderizar_tabela(alunos)
+                pausar()
             case "3":
                 pass
             case "4":
